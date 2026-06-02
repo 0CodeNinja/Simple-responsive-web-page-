@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BuildFlow — The modern project management tool for design-driven teams." />
+  <title>BuildFlow — Build What Matters</title>
+
+  <!-- Google Fonts: Montserrat (headlines) + Roboto (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────
+       CSS CUSTOM PROPERTIES  (Brand tokens)
+    ───────────────────────────────────────── */
+    :root {
+      --mocha:      #A5856E;
+      --mocha-dark: #8a6d59;
+      --blue:       #A0D4E0;
+      --blue-dark:  #7bbdcd;
+      --grey:       #F2F0EA;
+      --grey-dark:  #e4e1d8;
+      --ink:        #2c2420;
+      --ink-soft:   #5a4f48;
+      --white:      #ffffff;
+      --nav-h:      64px;
+      --radius:     12px;
+      --shadow:     0 4px 24px rgba(44,36,32,.10);
+      --shadow-lg:  0 12px 48px rgba(44,36,32,.16);
+      --transition: .3s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--grey);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a   { color: inherit; text-decoration: none; }
+    ul  { list-style: none; }
+
+    /* ─────────────────────────────────────────
+       TYPOGRAPHY SCALE
+    ───────────────────────────────────────── */
+    h1, h2, h3, h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(2.2rem, 5vw, 4rem); }
+    h2 { font-size: clamp(1.6rem, 3.5vw, 2.6rem); }
+    h3 { font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 600; }
+
+    p  { font-weight: 300; color: var(--ink-soft); }
+
+    /* ─────────────────────────────────────────
+       UTILITY CLASSES
+    ───────────────────────────────────────── */
+    .container {
+      width: min(1120px, 92%);
+      margin-inline: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.75rem;
+      border-radius: 50px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: .95rem;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--mocha);
+      color: var(--white);
+    }
+    .btn-primary:hover {
+      background: var(--mocha-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--mocha);
+      border: 2px solid var(--mocha);
+    }
+    .btn-outline:hover {
+      background: var(--mocha);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .section-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--mocha);
+      margin-bottom: .75rem;
+    }
+
+    /* ─────────────────────────────────────────
+       ── NAV ──
+    ───────────────────────────────────────── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      background: rgba(242,240,234,.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--grey-dark);
+      transition: box-shadow var(--transition);
+    }
+    header.scrolled { box-shadow: var(--shadow); }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .nav-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .nav-logo span {
+      display: inline-block;
+      width: 28px; height: 28px;
+      background: var(--mocha);
+      border-radius: 7px;
+    }
+
+    .nav-links {
+      display: none;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: .88rem;
+      color: var(--ink-soft);
+      transition: color var(--transition);
+    }
+    .nav-links a:hover { color: var(--mocha); }
+
+    /* Hamburger */
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      background: none;
+      border: none;
+      border-radius: 6px;
+      transition: background var(--transition);
+    }
+    .hamburger:hover { background: var(--grey-dark); }
+    .hamburger:focus { outline: 2px solid var(--mocha); outline-offset: 2px; }
+
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+    .hamburger[aria-expanded="true"] span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .hamburger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+    .hamburger[aria-expanded="true"] span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Mobile Menu Drawer */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: var(--grey);
+      border-bottom: 1px solid var(--grey-dark);
+      padding: 1.5rem;
+      z-index: 99;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow-lg);
+      animation: slideDown .25s ease;
+    }
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--ink);
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--grey-dark);
+      transition: color var(--transition);
+    }
+    .mobile-menu a:last-of-type { border-bottom: none; }
+    .mobile-menu a:hover { color: var(--mocha); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────
+       ── HERO ──
+    ───────────────────────────────────────── */
+    #hero {
+      padding-top: calc(var(--nav-h) + 5rem);
+      padding-bottom: 5rem;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 20%, rgba(160,212,224,.35) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(165,133,110,.15) 0%, transparent 60%),
+        var(--grey);
+    }
+
+    .hero-inner {
+      display: grid;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--white);
+      border: 1px solid var(--grey-dark);
+      border-radius: 50px;
+      padding: .35rem 1rem;
+      font-size: .8rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      color: var(--mocha);
+      box-shadow: var(--shadow);
+      width: fit-content;
+      margin-bottom: 1rem;
+    }
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      background: var(--mocha);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(1.4); }
+    }
+
+    .hero-text h1 { margin-bottom: 1.25rem; }
+    .hero-text h1 em {
+      font-style: normal;
+      color: var(--mocha);
+      position: relative;
+    }
+    .hero-text h1 em::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 3px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .hero-text p {
+      font-size: 1.1rem;
+      max-width: 52ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* Hero visual card */
+    .hero-visual {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--grey-dark);
+    }
+
+    .mock-browser {
+      background: var(--grey);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .mock-bar {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .6rem .8rem;
+      background: var(--grey-dark);
+    }
+    .mock-bar span {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .mock-bar span:nth-child(1) { background: #ff6057; }
+    .mock-bar span:nth-child(2) { background: #ffc12f; }
+    .mock-bar span:nth-child(3) { background: #28c840; }
+
+    .mock-content { padding: 1rem; }
+
+    .mock-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: .75rem;
+      margin-bottom: .75rem;
+    }
+
+    .mock-block {
+      background: var(--white);
+      border-radius: 8px;
+      padding: .75rem;
+    }
+    .mock-block.accent { background: var(--mocha); }
+    .mock-block.blue   { background: var(--blue); }
+
+    .mock-line {
+      height: 8px;
+      background: var(--grey-dark);
+      border-radius: 4px;
+      margin-bottom: .4rem;
+    }
+    .mock-line:last-child { width: 60%; margin-bottom: 0; }
+    .mock-line.short { width: 40%; }
+    .mock-line.white { background: rgba(255,255,255,.4); }
+
+    .mock-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .5rem;
+    }
+    .mock-stat {
+      background: var(--white);
+      border-radius: 8px;
+      padding: .6rem .75rem;
+      text-align: center;
+    }
+    .mock-stat strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--mocha);
+    }
+    .mock-stat small {
+      font-size: .65rem;
+      color: var(--ink-soft);
+    }
+
+    /* ─────────────────────────────────────────
+       ── SOCIAL PROOF STRIP ──
+    ───────────────────────────────────────── */
+    #social-proof {
+      background: var(--white);
+      border-top: 1px solid var(--grey-dark);
+      border-bottom: 1px solid var(--grey-dark);
+      padding: 1.5rem 0;
+    }
+
+    .proof-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .proof-stat {
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .proof-stat strong {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--mocha);
+    }
+    .proof-stat span {
+      font-size: .78rem;
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .proof-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--grey-dark);
+    }
+
+    /* ─────────────────────────────────────────
+       ── FEATURES ──
+    ───────────────────────────────────────── */
+    #features {
+      padding: 6rem 0;
+    }
+
+    .features-head {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .features-head p { max-width: 55ch; margin: .75rem auto 0; font-size: 1.05rem; }
+
+    .features-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--grey-dark);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.25rem;
+      font-size: 1.4rem;
+    }
+    .feature-icon.mocha { background: rgba(165,133,110,.15); }
+    .feature-icon.blue  { background: rgba(160,212,224,.25); }
+    .feature-icon.grey  { background: var(--grey); }
+
+    .feature-card h3 { margin-bottom: .5rem; }
+
+    /* ─────────────────────────────────────────
+       ── HOW IT WORKS ──
+    ───────────────────────────────────────── */
+    #how {
+      padding: 6rem 0;
+      background: var(--white);
+    }
+
+    .how-head {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .how-head p { max-width: 50ch; margin: .75rem auto 0; }
+
+    .steps {
+      display: grid;
+      gap: 2rem;
+      counter-reset: step;
+    }
+
+    .step {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+      grid-template-columns: 56px 1fr;
+    }
+
+    .step-num {
+      counter-increment: step;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--grey);
+      border: 2px solid var(--grey-dark);
+      display: grid;
+      place-items: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--mocha);
+      flex-shrink: 0;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .step:hover .step-num {
+      background: var(--mocha);
+      border-color: var(--mocha);
+      color: var(--white);
+    }
+
+    .step-body h3 { margin-bottom: .4rem; }
+
+    /* ─────────────────────────────────────────
+       ── TESTIMONIALS ──
+    ───────────────────────────────────────── */
+    #testimonials {
+      padding: 6rem 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(160,212,224,.2) 0%, transparent 70%),
+        var(--grey);
+    }
+
+    .testi-head {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .testi-grid { display: grid; gap: 1.5rem; }
+
+    .testi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      border: 1px solid var(--grey-dark);
+      position: relative;
+    }
+    .testi-card::before {
+      content: '\201C';
+      position: absolute;
+      top: -.5rem; left: 1.25rem;
+      font-size: 5rem;
+      font-family: Georgia, serif;
+      color: var(--blue);
+      line-height: 1;
+    }
+
+    .testi-text {
+      font-size: .95rem;
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+      padding-top: 1rem;
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .testi-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: .95rem;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .av-1 { background: var(--mocha); }
+    .av-2 { background: var(--blue-dark); }
+    .av-3 { background: #8a9e7b; }
+
+    .testi-author-info strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: .9rem;
+    }
+    .testi-author-info span { font-size: .78rem; color: var(--ink-soft); }
+
+    /* ─────────────────────────────────────────
+       ── PRICING ──
+    ───────────────────────────────────────── */
+    #pricing {
+      padding: 6rem 0;
+      background: var(--white);
+    }
+
+    .pricing-head {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .pricing-head p { max-width: 50ch; margin: .75rem auto 0; }
+
+    .pricing-grid { display: grid; gap: 1.5rem; }
+
+    .pricing-card {
+      border-radius: var(--radius);
+      padding: 2rem;
+      border: 1px solid var(--grey-dark);
+      transition: transform var(--transition), box-shadow var(--transition);
+      background: var(--grey);
+    }
+    .pricing-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .pricing-card.featured {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--white);
+    }
+    .pricing-card.featured p { color: rgba(255,255,255,.6); }
+
+    .pricing-badge {
+      display: inline-block;
+      background: var(--mocha);
+      color: var(--white);
+      font-size: .7rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: .25rem .75rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+
+    .pricing-card h3 { margin-bottom: .25rem; }
+
+    .price {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--mocha);
+      margin: 1rem 0;
+    }
+    .pricing-card.featured .price { color: var(--blue); }
+
+    .price sup { font-size: 1.2rem; vertical-align: super; }
+    .price sub { font-size: .9rem; color: var(--ink-soft); font-weight: 400; }
+    .pricing-card.featured .price sub { color: rgba(255,255,255,.5); }
+
+    .pricing-features {
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .9rem;
+    }
+    .pricing-features li::before {
+      content: '✓';
+      font-weight: 700;
+      color: var(--mocha);
+      flex-shrink: 0;
+    }
+    .pricing-card.featured .pricing-features li::before { color: var(--blue); }
+
+    /* ─────────────────────────────────────────
+       ── CTA BANNER ──
+    ───────────────────────────────────────── */
+    #cta {
+      padding: 5rem 0;
+      background: var(--ink);
+      text-align: center;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(160,212,224,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    #cta h2 { color: var(--white); margin-bottom: 1rem; }
+    #cta p { color: rgba(255,255,255,.65); max-width: 48ch; margin: 0 auto 2rem; font-size: 1.05rem; }
+
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn-light {
+      background: var(--white);
+      color: var(--ink);
+    }
+    .btn-light:hover {
+      background: var(--grey);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid rgba(255,255,255,.35);
+    }
+    .btn-ghost:hover {
+      border-color: var(--white);
+      background: rgba(255,255,255,.08);
+      transform: translateY(-2px);
+    }
+
+    /* ─────────────────────────────────────────
+       ── FOOTER ──
+    ───────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding: 3rem 0 2rem;
+      color: rgba(255,255,255,.55);
+    }
+
+    .footer-grid {
+      display: grid;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .footer-brand .nav-logo { color: var(--white); margin-bottom: .75rem; }
+    .footer-brand p { font-size: .88rem; max-width: 28ch; }
+
+    .footer-col h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      margin-bottom: .75rem;
+    }
+
+    .footer-col li + li { margin-top: .4rem; }
+
+    .footer-col a {
+      font-size: .9rem;
+      color: rgba(255,255,255,.55);
+      transition: color var(--transition);
+    }
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+    }
+
+    .footer-bottom a { color: var(--mocha); transition: color var(--transition); }
+    .footer-bottom a:hover { color: var(--blue); }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE: TABLET  768px+
+    ───────────────────────────────────────── */
+    @media (min-width: 768px) {
+      .nav-links  { display: flex; }
+      .hamburger  { display: none; }
+
+      .hero-inner { grid-template-columns: 1fr 1fr; }
+
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .steps { grid-template-columns: repeat(2, 1fr); gap: 2.5rem 3rem; }
+
+      .testi-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .footer-grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+
+      .proof-inner { gap: 2.5rem; }
+    }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE: DESKTOP  1024px+
+    ───────────────────────────────────────── */
+    @media (min-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .steps { grid-template-columns: repeat(3, 1fr); }
+
+      .testi-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+
+      .hero-inner { gap: 5rem; }
+    }
+
+    /* ─────────────────────────────────────────
+       ACCESSIBILITY
+    ───────────────────────────────────────── */
+    :focus-visible {
+      outline: 2px solid var(--mocha);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    /* Skip to content */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      background: var(--mocha);
+      color: var(--white);
+      padding: .5rem 1rem;
+      border-radius: 0 0 var(--radius) var(--radius);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      z-index: 999;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 0; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Skip link for screen readers -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ══════════════════════════════════════
+       HEADER / NAV
+  ══════════════════════════════════════ -->
+  <header id="site-header" role="banner">
+    <nav class="container" aria-label="Primary navigation">
+      <a href="#hero" class="nav-logo" aria-label="BuildFlow home">
+        <span aria-hidden="true"></span>
+        BuildFlow
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="nav-links" role="list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it Works</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <a href="#cta" class="btn btn-primary" style="display:none;" id="nav-cta">Get Started</a>
+
+        <!-- Hamburger (mobile) -->
+        <button
+          class="hamburger"
+          id="hamburger"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+        >
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" role="navigation">
+    <a href="#features"     onclick="closeMobile()">Features</a>
+    <a href="#how"          onclick="closeMobile()">How it Works</a>
+    <a href="#testimonials" onclick="closeMobile()">Reviews</a>
+    <a href="#pricing"      onclick="closeMobile()">Pricing</a>
+    <a href="#cta" class="btn btn-primary" style="text-align:center;margin-top:.5rem;" onclick="closeMobile()">Get Started Free</a>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- ── HERO ── -->
+    <section id="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-inner">
+
+          <div class="hero-text">
+            <div class="hero-badge" role="status">
+              <span class="dot" aria-hidden="true"></span>
+              Now in Public Beta
+            </div>
+
+            <h1 id="hero-heading">
+              Build projects<br/>
+              with <em>clarity</em> &amp;<br/>
+              confidence.
+            </h1>
+
+            <p>
+              BuildFlow is the modern workspace where design-driven teams plan, execute, and ship — all in one responsive, intuitive interface.
+            </p>
+
+            <div class="hero-cta">
+              <a href="#cta" class="btn btn-primary">Start for Free →</a>
+              <a href="#how" class="btn btn-outline">See How It Works</a>
+            </div>
+          </div>
+
+          <!-- Mock UI visual -->
+          <div class="hero-visual" aria-hidden="true" role="img" aria-label="BuildFlow dashboard preview">
+            <div class="mock-browser">
+              <div class="mock-bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="mock-content">
+                <div class="mock-row">
+                  <div class="mock-block accent">
+                    <div class="mock-line white"></div>
+                    <div class="mock-line white short"></div>
+                  </div>
+                  <div class="mock-block">
+                    <div class="mock-line"></div>
+                    <div class="mock-line"></div>
+                    <div class="mock-line short"></div>
+                  </div>
+                </div>
+                <div class="mock-block blue" style="margin-bottom:.75rem;">
+                  <div class="mock-line white"></div>
+                  <div class="mock-line white short"></div>
+                </div>
+                <div class="mock-stats">
+                  <div class="mock-stat"><strong>98%</strong><small>Uptime</small></div>
+                  <div class="mock-stat"><strong>4.9★</strong><small>Rating</small></div>
+                  <div class="mock-stat"><strong>24h</strong><small>Support</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SOCIAL PROOF ── -->
+    <section id="social-proof" aria-label="Company statistics">
+      <div class="container">
+        <div class="proof-inner">
+          <div class="proof-stat">
+            <strong>12,000+</strong>
+            <span>Active Teams</span>
+          </div>
+          <div class="proof-divider" aria-hidden="true"></div>
+          <div class="proof-stat">
+            <strong>98%</strong>
+            <span>Satisfaction Rate</span>
+          </div>
+          <div class="proof-divider" aria-hidden="true"></div>
+          <div class="proof-stat">
+            <strong>4.9 / 5</strong>
+            <span>Average Rating</span>
+          </div>
+          <div class="proof-divider" aria-hidden="true"></div>
+          <div class="proof-stat">
+            <strong>50+</strong>
+            <span>Integrations</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FEATURES ── -->
+    <section id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="features-head">
+          <p class="section-label">Why BuildFlow</p>
+          <h2 id="features-heading">Everything your team needs</h2>
+          <p>From planning to deployment, BuildFlow gives you the tools to stay organized, move fast, and ship with confidence.</p>
+        </div>
+
+        <div class="features-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon mocha" aria-hidden="true">🗂️</div>
+            <h3>Smart Task Boards</h3>
+            <p>Visualize work with drag-and-drop Kanban boards that adapt to your team's workflow, not the other way around.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon blue" aria-hidden="true">📊</div>
+            <h3>Real-Time Analytics</h3>
+            <p>Track progress, spot bottlenecks, and make data-driven decisions with live dashboards and burndown charts.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon mocha" aria-hidden="true">🔔</div>
+            <h3>Smart Notifications</h3>
+            <p>Stay in the loop without the noise. AI-powered alerts surface only what actually needs your attention.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon grey" aria-hidden="true">🔗</div>
+            <h3>50+ Integrations</h3>
+            <p>Connect GitHub, Figma, Slack, and more. BuildFlow sits at the center of your existing toolchain.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon blue" aria-hidden="true">📱</div>
+            <h3>Mobile-First Design</h3>
+            <p>Every feature works beautifully on any device. Review PRs, update tasks, and respond to comments on the go.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon mocha" aria-hidden="true">🔒</div>
+            <h3>Enterprise Security</h3>
+            <p>SOC 2 Type II certified. Role-based access, audit logs, and SSO so your data stays yours.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ── -->
+    <section id="how" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="how-head">
+          <p class="section-label">The Process</p>
+          <h2 id="how-heading">Up and running in minutes</h2>
+          <p>No lengthy onboarding. No confusing setup. Just clarity from day one.</p>
+        </div>
+
+        <ol class="steps" role="list">
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">1</div>
+            <div class="step-body">
+              <h3>Create your workspace</h3>
+              <p>Sign up free and set up your team workspace in under 60 seconds. Invite your crew via email or link.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">2</div>
+            <div class="step-body">
+              <h3>Define your project</h3>
+              <p>Add milestones, tasks, and deadlines. Use our templates or build from scratch — your call.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">3</div>
+            <div class="step-body">
+              <h3>Assign &amp; collaborate</h3>
+              <p>Delegate tasks, leave comments, and share files without ever leaving the platform.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">4</div>
+            <div class="step-body">
+              <h3>Track in real time</h3>
+              <p>Watch progress update live. Spot risks early with automated status reports sent to your inbox.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">5</div>
+            <div class="step-body">
+              <h3>Ship with confidence</h3>
+              <p>Review, approve, and deploy — all from one tab. Celebrate milestones with the whole team.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step-num" aria-hidden="true">6</div>
+            <div class="step-body">
+              <h3>Iterate &amp; improve</h3>
+              <p>Retrospective insights baked in. See what worked, fix what didn't, and grow stronger each sprint.</p>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── TESTIMONIALS ── -->
+    <section id="testimonials" aria-labelledby="testi-heading">
+      <div class="container">
+        <div class="testi-head">
+          <p class="section-label">Testimonials</p>
+          <h2 id="testi-heading">Teams love BuildFlow</h2>
+        </div>
+
+        <div class="testi-grid">
+
+          <article class="testi-card">
+            <p class="testi-text">
+              BuildFlow replaced three separate tools for us. Our sprint velocity improved by 40% in the first month alone. I genuinely can't imagine going back.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar av-1" aria-hidden="true">SR</div>
+              <div class="testi-author-info">
+                <strong>Sara Raza</strong>
+                <span>Engineering Lead, NovaTech</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="testi-card">
+            <p class="testi-text">
+              The mobile experience is flawless. I managed an entire product launch from my phone during a flight — something I could never do with our old tools.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar av-2" aria-hidden="true">AK</div>
+              <div class="testi-author-info">
+                <strong>Ahmed Khan</strong>
+                <span>Product Manager, Luminary</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="testi-card">
+            <p class="testi-text">
+              The design is just beautiful. Our team actually wants to use it. That's rare. Onboarding new hires went from a week to a single afternoon.
+            </p>
+            <div class="testi-author">
+              <div class="testi-avatar av-3" aria-hidden="true">MJ</div>
+              <div class="testi-author-info">
+                <strong>Maria José</strong>
+                <span>Design Director, Strata Studio</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRICING ── -->
+    <section id="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="pricing-head">
+          <p class="section-label">Pricing</p>
+          <h2 id="pricing-heading">Simple, transparent pricing</h2>
+          <p>No hidden fees. No surprise charges. Cancel anytime.</p>
+        </div>
+
+        <div class="pricing-grid">
+
+          <!-- Free -->
+          <article class="pricing-card">
+            <h3>Starter</h3>
+            <p>Perfect for individuals and small projects.</p>
+            <div class="price"><sup>$</sup>0<sub>/mo</sub></div>
+            <ul class="pricing-features" aria-label="Starter plan features">
+              <li>Up to 3 projects</li>
+              <li>5 team members</li>
+              <li>Basic analytics</li>
+              <li>Community support</li>
+            </ul>
+            <a href="#cta" class="btn btn-outline" style="width:100%;justify-content:center;">Get Started Free</a>
+          </article>
+
+          <!-- Pro (featured) -->
+          <article class="pricing-card featured" aria-label="Most popular plan">
+            <span class="pricing-badge">Most Popular</span>
+            <h3>Pro</h3>
+            <p>For growing teams that need power and flexibility.</p>
+            <div class="price"><sup>$</sup>29<sub>/mo</sub></div>
+            <ul class="pricing-features" aria-label="Pro plan features">
+              <li>Unlimited projects</li>
+              <li>Unlimited members</li>
+              <li>Advanced analytics</li>
+              <li>Priority support</li>
+              <li>50+ integrations</li>
+            </ul>
+            <a href="#cta" class="btn btn-primary" style="width:100%;justify-content:center;">Start Pro Trial</a>
+          </article>
+
+          <!-- Enterprise -->
+          <article class="pricing-card">
+            <h3>Enterprise</h3>
+            <p>Custom solutions for large-scale organizations.</p>
+            <div class="price" style="font-size:1.8rem;padding-top:.25rem;">Custom</div>
+            <ul class="pricing-features" aria-label="Enterprise plan features">
+              <li>Everything in Pro</li>
+              <li>SSO &amp; SAML</li>
+              <li>SOC 2 compliance</li>
+              <li>Dedicated manager</li>
+              <li>SLA guarantee</li>
+            </ul>
+            <a href="#cta" class="btn btn-outline" style="width:100%;justify-content:center;">Contact Sales</a>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA BANNER ── -->
+    <section id="cta" aria-labelledby="cta-heading">
+      <div class="container">
+        <h2 id="cta-heading">Ready to build what matters?</h2>
+        <p>Join 12,000+ teams already shipping faster with BuildFlow. No credit card required.</p>
+        <div class="cta-btns">
+          <a href="#hero" class="btn btn-light">Start for Free →</a>
+          <a href="#features" class="btn btn-ghost">See All Features</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-brand footer-col">
+          <a href="#hero" class="nav-logo" aria-label="BuildFlow home">
+            <span aria-hidden="true" style="background:var(--mocha);"></span>
+            BuildFlow
+          </a>
+          <p>The modern project workspace for design-driven teams.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul role="list">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#how">How it Works</a></li>
+            <li><a href="#cta">Get Started</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul role="list">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul role="list">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Status</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Community</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 BuildFlow. All rights reserved.</p>
+        <p>
+          <a href="#">Privacy Policy</a> ·
+          <a href="#">Terms of Service</a> ·
+          <a href="#">Cookie Settings</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════ -->
+  <script>
+    /* ── Hamburger toggle ── */
+    const hamburger   = document.getElementById('hamburger');
+    const mobileMenu  = document.getElementById('mobile-menu');
+
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', isOpen);
+      // Trap focus within menu when open
+      if (isOpen) mobileMenu.querySelector('a').focus();
+    });
+
+    // Close mobile menu
+    function closeMobile() {
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      hamburger.focus();
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        closeMobile();
+      }
+    });
+
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+      if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+        mobileMenu.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    /* ── Scroll: header shadow + show nav CTA ── */
+    const header = document.getElementById('site-header');
+    const navCta = document.getElementById('nav-cta');
+
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY > 60;
+      header.classList.toggle('scrolled', scrolled);
+
+      // Show "Get Started" in nav after scrolling past hero
+      const heroH = document.getElementById('hero').offsetHeight;
+      navCta.style.display = window.scrollY > heroH * 0.5 ? 'inline-flex' : 'none';
+    }, { passive: true });
+
+    /* ── Smooth scroll for all anchor links ── */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    /* ── Scroll-reveal: fade-in on intersection ── */
+    const revealTargets = document.querySelectorAll(
+      '.feature-card, .step, .testi-card, .pricing-card, .proof-stat'
+    );
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity   = '1';
+          entry.target.style.transform = 'translateY(0)';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    revealTargets.forEach((el, i) => {
+      el.style.opacity    = '0';
+      el.style.transform  = 'translateY(20px)';
+      el.style.transition = `opacity .5s ease ${i * 60}ms, transform .5s ease ${i * 60}ms`;
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
